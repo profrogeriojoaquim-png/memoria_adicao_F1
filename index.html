@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Saci Sabido - Memória da Adição</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .container {
+            background: white;
+            border-radius: 32px;
+            padding: 20px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        h1 { font-size: 24px; margin-bottom: 6px; }
+        .regras {
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 10px;
+            margin: 15px 0;
+            font-size: 13px;
+            text-align: left;
+        }
+        .painel {
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            border-radius: 30px;
+            padding: 8px 16px;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .card-painel {
+            background: white;
+            border-radius: 20px;
+            padding: 5px 12px;
+            min-width: 80px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .card-painel span:first-child {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #64748b;
+            display: block;
+        }
+        .card-painel span:last-child {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.2s;
+        }
+        button:hover { background: #4f46e5; transform: scale(1.02); }
+        .hidden { display: none; }
+        .text-sm { font-size: 13px; }
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 12px; }
+        .border-t { border-top: 1px solid #cbd5e1; }
+        .font-bold { font-weight: bold; }
+        .text-2xl { font-size: 22px; }
+        .tabuleiro {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(70px, 100px));
+            justify-content: center;
+            gap: 12px;
+            margin: 15px auto;
+        }
+        .carta {
+            background: linear-gradient(145deg, #06b6d4, #0891b2);
+            border-radius: 14px;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            text-align: center;
+            word-break: break-word;
+            padding: 6px;
+        }
+        .carta.virada, .carta.matched {
+            background: white;
+            color: #1e293b;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .carta.matched {
+            background: #86efac;
+            color: #166534;
+            cursor: default;
+            opacity: 0.8;
+        }
+        .carta.erro-shake {
+            animation: shake 0.3s ease-in-out 0s 2;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        @media (max-width: 500px) {
+            .tabuleiro { gap: 8px; }
+            .carta { font-size: 0.85rem; }
+        }
+        .seletor-nivel {
+            background: #eef2ff;
+            padding: 12px;
+            border-radius: 28px;
+            margin: 12px 0;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-nivel {
+            background: #cbd5e1;
+            color: #1e293b;
+            padding: 6px 18px;
+            font-size: 14px;
+        }
+        .btn-nivel.ativo {
+            background: #6366f1;
+            color: white;
+        }
+        .estrelas {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .estrela {
+            font-size: 28px;
+            color: #cbd5e1;
+        }
+        .estrela.ativa {
+            color: #fbbf24;
+            text-shadow: 0 0 2px goldenrod;
+        }
+        .btn-pausar {
+            background: #f59e0b;
+        }
+        .btn-pausar:hover {
+            background: #d97706;
+        }
+        .btn-sair {
+            background: #ef4444;
+        }
+        .btn-sair:hover {
+            background: #dc2626;
+        }
+        .btn-fechar {
+            background: #10b981;
+        }
+        .btn-fechar:hover {
+            background: #059669;
+        }
+        .mensagem-ajuda {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 10px;
+        }
+        .tela-pausa {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .pausa-conteudo {
+            background: white;
+            padding: 30px;
+            border-radius: 32px;
+            text-align: center;
+            max-width: 300px;
+        }
+        .botoes-acao {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <div id="telaInicial">
+        <h1>➕ Memória - Adição</h1>
+        <p>Encontre os pares (operação + resultado)</p>
+        <div class="regras">
+            <strong>📋 Como jogar:</strong><br>
+            • Clique nas cartas para revelar.<br>
+            • Combine cada operação de adição com seu resultado correto.<br>
+            • Quanto menos movimentos e mais rápido, maior sua pontuação!<br>
+            • Cada acerto: +100 pontos | Erro: -10 pontos.<br>
+            • Use PAUSAR para parar o jogo e SAIR para voltar ao sistema.
+        </div>
+        <div class="seletor-nivel">
+            <button class="btn-nivel" data-nivel="facil">🔢 1 Dígito (0-9)</button>
+            <button class="btn-nivel" data-nivel="medio">🔢🔢 2 Dígitos (10-99)</button>
+            <button class="btn-nivel" data-nivel="dificil">🔢🔢🔢 3 Dígitos (100-999)</button>
+        </div>
+        <button id="btnIniciar">🚀 COMEÇAR</button>
+        <div id="statusConexao" class="text-sm text-center mt-3"></div>
+    </div>
+
+    <div id="telaJogo" class="hidden">
+        <div class="painel">
+            <div class="card-painel"><span>⭐ PONTOS</span><span id="pontos">0</span></div>
+            <div class="card-painel"><span>🧩 PARES</span><span id="paresEncontrados">0</span><span id="totalParesSpan"></span></div>
+            <div class="card-painel"><span>🖱️ MOV.</span><span id="movimentos">0</span></div>
+            <div class="card-painel"><span>⏱️ TEMPO</span><span id="tempo">00:00</span></div>
+        </div>
+        <div id="tabuleiro" class="tabuleiro"></div>
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+            <button id="btnPausar" class="btn-pausar">⏸️ PAUSAR</button>
+            <button id="btnSairJogo" class="btn-sair">🚪 SAIR</button>
+        </div>
+    </div>
+
+    <div id="telaFinal" class="hidden">
+        <h1>🏆 Parabéns!</h1>
+        <div style="background: #eef2ff; padding: 18px; border-radius: 28px; margin: 15px 0;">
+            <p><strong>Pontuação final:</strong> <span id="finalPontos">0</span></p>
+            <p><strong>Pares:</strong> <span id="finalAcertos">0</span> / <span id="totalQuestoesFinal">0</span></p>
+            <p><strong>Movimentos:</strong> <span id="finalMovimentos">0</span></p>
+            <p><strong>Tempo:</strong> <span id="finalTempo">0</span> seg</p>
+            <div class="estrelas" id="estrelasContainer">
+                <span class="estrela" id="estrela1">★</span>
+                <span class="estrela" id="estrela2">★</span>
+                <span class="estrela" id="estrela3">★</span>
+            </div>
+            <div id="rankingContainer" class="hidden mt-3 pt-2 border-t">
+                <p class="font-bold">🏅 Posição na turma</p>
+                <p class="text-2xl font-black" id="rankingPos">--</p>
+                <p class="text-xs" id="rankingTotal"></p>
+            </div>
+            <div id="msgSalvo" class="text-sm mt-2"></div>
+        </div>
+        <button id="btnNovamente">🔄 JOGAR NOVAMENTE</button>
+        <button id="btnFecharAba" class="btn-fechar">🚪 FECHAR ESTA ABA</button>
+        <div class="mensagem-ajuda" id="mensagemAba"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    // ========== SUPABASE ==========
+    const SUPABASE_URL = 'https://qmcqffnawtfaenyziwsn.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtY3FmZm5hd3RmYWVueXppd3NuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxNTM5NTMsImV4cCI6MjA4OTcyOTk1M30._CjaNoeJeQp-8s8Jt-dk3bJfktdEV97R5LhLnWgYrNc';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ========== PARÂMETROS URL ==========
+    const urlParams = new URLSearchParams(window.location.search);
+    const alunoId = urlParams.get('aluno_id');
+    const jogoId = urlParams.get('jogo_id');
+    const turmaId = urlParams.get('turma_id');
+    const modoTeste = urlParams.get('modo_teste') === 'true';
+
+    // ========== CONFIGURAÇÕES ==========
+    const TOTAL_PARES = 6;
+    const HABILIDADE_BNCC = 'EF04MA06';
+    let nivelAtual = 'facil';
+
+    // ========== SONS ==========
+    let audioCtx = null;
+    function tocarSom(tipo) {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.type = 'sine';
+            let frequency = 440;
+            let duration = 0.2;
+            if (tipo === 'acerto') {
+                frequency = 880;
+                duration = 0.25;
+            } else if (tipo === 'erro') {
+                frequency = 220;
+                duration = 0.3;
+            } else if (tipo === 'vitoria') {
+                gainNode.gain.value = 0.3;
+                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+                oscillator.frequency.setValueAtTime(1046.5, audioCtx.currentTime + 0.2);
+                duration = 0.6;
+            }
+            oscillator.frequency.value = frequency;
+            gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch(e) { console.warn("Som não suportado", e); }
+    }
+
+    // ========== GERADOR DE PARES DE ADIÇÃO ==========
+    function gerarParesAdicao(nivel) {
+        let min = 0, max = 9;
+        if (nivel === 'medio') {
+            min = 10;
+            max = 99;
+        } else if (nivel === 'dificil') {
+            min = 100;
+            max = 999;
+        }
+        
+        const pares = [];
+        const usados = new Set();
+        
+        while (pares.length < TOTAL_PARES) {
+            let a, b, resultado;
+            
+            if (nivel === 'facil') {
+                a = Math.floor(Math.random() * (max - min + 1) + min);
+                b = Math.floor(Math.random() * (max - min + 1) + min);
+                resultado = a + b;
+                // Garantir que resultado seja de 1 dígito para fácil
+                if (resultado > 9) continue;
+            } else if (nivel === 'medio') {
+                a = Math.floor(Math.random() * (max - min + 1) + min);
+                b = Math.floor(Math.random() * (max - min + 1) + min);
+                resultado = a + b;
+                if (resultado > 99) continue;
+            } else {
+                a = Math.floor(Math.random() * (max - min + 1) + min);
+                b = Math.floor(Math.random() * (max - min + 1) + min);
+                resultado = a + b;
+                if (resultado > 999) continue;
+            }
+            
+            const expressao = `${a} + ${b}`;
+            
+            if (!usados.has(expressao) && !usados.has(resultado.toString())) {
+                usados.add(expressao);
+                usados.add(resultado.toString());
+                pares.push({ id: pares.length, expressao, resultado });
+            }
+        }
+        return pares;
+    }
+
+    function construirCartas(pares) {
+        let cartas = [];
+        pares.forEach(par => {
+            cartas.push({ id: Math.random(), parId: par.id, tipo: 'expressao', valor: par.expressao, virada: false, combinada: false });
+            cartas.push({ id: Math.random(), parId: par.id, tipo: 'resultado', valor: par.resultado, virada: false, combinada: false });
+        });
+        for (let i = cartas.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cartas[i], cartas[j]] = [cartas[j], cartas[i]];
+        }
+        return cartas;
+    }
+
+    // ========== ESTADO ==========
+    let cartas = [];
+    let pontuacao = 0, acertos = 0, erros = 0, movimentos = 0;
+    let jogoAtivo = false, gameWon = false, jogoPausado = false;
+    let tempoInicio = null, tempoDecorrido = 0, intervalo = null;
+    let cartasViradas = [], bloqueiaTabuleiro = false;
+    let finalizando = false;
+
+    // Elementos DOM
+    const telaInicial = document.getElementById('telaInicial');
+    const telaJogo = document.getElementById('telaJogo');
+    const telaFinal = document.getElementById('telaFinal');
+    const spanPontos = document.getElementById('pontos');
+    const spanPares = document.getElementById('paresEncontrados');
+    const spanMovimentos = document.getElementById('movimentos');
+    const spanTempo = document.getElementById('tempo');
+    const totalParesSpan = document.getElementById('totalParesSpan');
+    const tabuleiroDiv = document.getElementById('tabuleiro');
+
+    totalParesSpan.textContent = `/${TOTAL_PARES}`;
+    document.getElementById('totalQuestoesFinal').textContent = TOTAL_PARES;
+
+    function atualizarUI() {
+        spanPontos.textContent = Math.floor(pontuacao);
+        spanPares.textContent = acertos;
+        spanMovimentos.textContent = movimentos;
+    }
+
+    function formatarTempo(segundos) {
+        const mins = Math.floor(segundos / 60);
+        const segs = segundos % 60;
+        return `${mins.toString().padStart(2, '0')}:${segs.toString().padStart(2, '0')}`;
+    }
+
+    function atualizarTempoDisplay() {
+        spanTempo.textContent = formatarTempo(tempoDecorrido);
+    }
+
+    function iniciarCronometro() {
+        if (intervalo) clearInterval(intervalo);
+        intervalo = setInterval(() => {
+            if (!jogoAtivo || gameWon || jogoPausado) return;
+            tempoDecorrido = Math.floor((Date.now() - tempoInicio) / 1000);
+            atualizarTempoDisplay();
+        }, 1000);
+    }
+
+    function pararCronometro() {
+        if (intervalo) clearInterval(intervalo);
+        intervalo = null;
+    }
+
+    function adicionarShake(elemento) {
+        if (!elemento) return;
+        elemento.classList.add('erro-shake');
+        setTimeout(() => elemento.classList.remove('erro-shake'), 400);
+    }
+
+    function renderizarTabuleiro() {
+        tabuleiroDiv.innerHTML = '';
+        cartas.forEach((carta, idx) => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'carta';
+            if (carta.virada || carta.combinada) cardDiv.classList.add('virada');
+            if (carta.combinada) cardDiv.classList.add('matched');
+            cardDiv.textContent = (carta.virada || carta.combinada) ? carta.valor : '?';
+            cardDiv.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!jogoAtivo || gameWon || bloqueiaTabuleiro || jogoPausado) return;
+                if (carta.combinada) return;
+                if (cartasViradas.length === 2) return;
+                if (cartasViradas.includes(idx)) return;
+                
+                carta.virada = true;
+                cartasViradas.push(idx);
+                renderizarTabuleiro();
+                
+                if (cartasViradas.length === 2) {
+                    movimentos++;
+                    spanMovimentos.textContent = movimentos;
+                    const idxA = cartasViradas[0];
+                    const idxB = cartasViradas[1];
+                    const cartaA = cartas[idxA];
+                    const cartaB = cartas[idxB];
+                    
+                    if (cartaA.parId === cartaB.parId) {
+                        acertos++;
+                        pontuacao += 100;
+                        atualizarUI();
+                        cartaA.combinada = true;
+                        cartaB.combinada = true;
+                        cartaA.virada = false;
+                        cartaB.virada = false;
+                        cartasViradas = [];
+                        tocarSom('acerto');
+                        renderizarTabuleiro();
+                        if (acertos === TOTAL_PARES) {
+                            gameWon = true;
+                            tocarSom('vitoria');
+                            finalizarJogo();
+                        }
+                    } else {
+                        erros++;
+                        pontuacao = Math.max(0, pontuacao - 10);
+                        atualizarUI();
+                        tocarSom('erro');
+                        const cards = document.querySelectorAll('.carta');
+                        adicionarShake(cards[idxA]);
+                        adicionarShake(cards[idxB]);
+                        bloqueiaTabuleiro = true;
+                        setTimeout(() => {
+                            if (!gameWon && jogoAtivo) {
+                                cartaA.virada = false;
+                                cartaB.virada = false;
+                                cartasViradas = [];
+                                bloqueiaTabuleiro = false;
+                                renderizarTabuleiro();
+                            }
+                        }, 700);
+                    }
+                    if (cartaA.parId === cartaB.parId) cartasViradas = [];
+                    renderizarTabuleiro();
+                }
+            });
+            tabuleiroDiv.appendChild(cardDiv);
+        });
+    }
+
+    function calcularEstrelas(movimentos) {
+        if (movimentos <= 10) return 3;
+        if (movimentos <= 15) return 2;
+        return 1;
+    }
+
+    function exibirEstrelas(qtd) {
+        for (let i = 1; i <= 3; i++) {
+            const estrela = document.getElementById(`estrela${i}`);
+            if (i <= qtd) estrela.classList.add('ativa');
+            else estrela.classList.remove('ativa');
+        }
+    }
+
+    // Função para pausar o jogo
+    function pausarJogo() {
+        if (!jogoAtivo || gameWon) return;
+        jogoPausado = true;
+        
+        const pausaDiv = document.createElement('div');
+        pausaDiv.className = 'tela-pausa';
+        pausaDiv.id = 'telaPausa';
+        pausaDiv.innerHTML = `
+            <div class="pausa-conteudo">
+                <h2>⏸️ Jogo Pausado</h2>
+                <p>Clique em CONTINUAR para retomar</p>
+                <div class="botoes-acao">
+                    <button id="btnContinuar" style="background: #10b981;">▶️ CONTINUAR</button>
+                    <button id="btnSairPausa" style="background: #ef4444;">🚪 SAIR</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(pausaDiv);
+        
+        document.getElementById('btnContinuar').onclick = () => {
+            jogoPausado = false;
+            pausaDiv.remove();
+        };
+        
+        document.getElementById('btnSairPausa').onclick = () => {
+            pausaDiv.remove();
+            sairJogo();
+        };
+    }
+
+    // Função para fechar a aba
+    function fecharAba() {
+        window.close();
+        setTimeout(() => {
+            const msgDiv = document.getElementById('mensagemAba');
+            if (msgDiv) {
+                msgDiv.innerHTML = "⚠️ Seu navegador não permitiu fechar esta aba automaticamente. Por favor, feche manualmente (clique no X da aba).";
+                msgDiv.style.color = "#dc2626";
+            }
+        }, 200);
+    }
+
+    // Função para sair do jogo (retornar ao sistema)
+    function sairJogo() {
+        if (jogoAtivo && !gameWon) {
+            jogoAtivo = false;
+            if (intervalo) clearInterval(intervalo);
+        }
+        fecharAba();
+    }
+
+    async function finalizarJogo() {
+        if (finalizando || !jogoAtivo) return;
+        if (!gameWon && acertos !== TOTAL_PARES) return;
+        finalizando = true;
+        jogoAtivo = false;
+        gameWon = true;
+        pararCronometro();
+        
+        const estrelasObtidas = calcularEstrelas(movimentos);
+        exibirEstrelas(estrelasObtidas);
+        
+        document.getElementById('finalPontos').textContent = Math.floor(pontuacao);
+        document.getElementById('finalAcertos').textContent = acertos;
+        document.getElementById('finalMovimentos').textContent = movimentos;
+        document.getElementById('finalTempo').textContent = tempoDecorrido;
+        
+        telaJogo.classList.add('hidden');
+        telaFinal.classList.remove('hidden');
+        
+        await salvarResultado();
+        await buscarRanking();
+    }
+
+    async function salvarResultado() {
+        if (modoTeste) {
+            document.getElementById('msgSalvo').innerHTML = '🔧 Modo teste - dados não salvos';
+            return;
+        }
+        if (!alunoId || !jogoId) {
+            document.getElementById('msgSalvo').innerHTML = '⚠️ Parâmetros ausentes - não salvo';
+            return;
+        }
+        const dados = {
+            aluno_id: alunoId,
+            jogo_id: jogoId,
+            turma_id: turmaId,
+            acertos: acertos,
+            erros: erros,
+            tempo_segundos: tempoDecorrido,
+            total_questoes: TOTAL_PARES,
+            habilidade_bncc: HABILIDADE_BNCC,
+            nivel: nivelAtual
+        };
+        const { error } = await supabaseClient.from('resultados').insert([dados]);
+        const msgDiv = document.getElementById('msgSalvo');
+        if (error) {
+            msgDiv.innerHTML = `❌ Erro ao salvar: ${error.message}`;
+            console.error(error);
+        } else {
+            msgDiv.innerHTML = '✅ Pontuação registrada!';
+        }
+    }
+
+    async function buscarRanking() {
+        if (modoTeste || !turmaId || !jogoId) return;
+        try {
+            const { data, error } = await supabaseClient
+                .from('resultados')
+                .select('aluno_id, acertos, tempo_segundos')
+                .eq('turma_id', turmaId)
+                .eq('jogo_id', jogoId);
+            if (error || !data || data.length === 0) return;
+            const melhores = new Map();
+            for (const reg of data) {
+                const existing = melhores.get(reg.aluno_id);
+                if (!existing || reg.acertos > existing.acertos ||
+                    (reg.acertos === existing.acertos && reg.tempo_segundos < existing.tempo)) {
+                    melhores.set(reg.aluno_id, { acertos: reg.acertos, tempo: reg.tempo_segundos });
+                }
+            }
+            const lista = Array.from(melhores.entries()).map(([aluno, val]) => ({ aluno, ...val }));
+            lista.sort((a,b) => b.acertos - a.acertos || a.tempo - b.tempo);
+            let posicao = 1;
+            for (const item of lista) {
+                if (item.acertos > acertos || (item.acertos === acertos && item.tempo < tempoDecorrido)) posicao++;
+                else break;
+            }
+            document.getElementById('rankingPos').textContent = `${posicao}º`;
+            document.getElementById('rankingTotal').textContent = `entre ${lista.length} alunos`;
+            document.getElementById('rankingContainer').classList.remove('hidden');
+        } catch(e) { console.error(e); }
+    }
+
+    function iniciarJogoComNivel(nivel) {
+        if (intervalo) clearInterval(intervalo);
+        const pares = gerarParesAdicao(nivel);
+        cartas = construirCartas(pares);
+        pontuacao = 0; acertos = 0; erros = 0; movimentos = 0;
+        cartasViradas = [];
+        bloqueiaTabuleiro = false;
+        gameWon = false;
+        jogoAtivo = true;
+        jogoPausado = false;
+        finalizando = false;
+        tempoInicio = Date.now();
+        tempoDecorrido = 0;
+        atualizarUI();
+        atualizarTempoDisplay();
+        iniciarCronometro();
+        telaInicial.classList.add('hidden');
+        telaJogo.classList.remove('hidden');
+        telaFinal.classList.add('hidden');
+        renderizarTabuleiro();
+    }
+
+    // Eventos
+    document.querySelectorAll('.btn-nivel').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.btn-nivel').forEach(b => b.classList.remove('ativo'));
+            btn.classList.add('ativo');
+            nivelAtual = btn.getAttribute('data-nivel');
+        });
+    });
+
+    document.getElementById('btnIniciar').onclick = () => iniciarJogoComNivel(nivelAtual);
+    document.getElementById('btnPausar').onclick = () => pausarJogo();
+    document.getElementById('btnSairJogo').onclick = () => sairJogo();
+    document.getElementById('btnNovamente').onclick = () => {
+        telaFinal.classList.add('hidden');
+        telaInicial.classList.remove('hidden');
+        finalizando = false;
+    };
+    document.getElementById('btnFecharAba').onclick = () => fecharAba();
+
+    // Status de conexão
+    const statusDiv = document.getElementById('statusConexao');
+    if (modoTeste) statusDiv.innerHTML = '🔧 Modo teste - sem salvamento';
+    else if (!alunoId || !jogoId) statusDiv.innerHTML = '⚠️ Parâmetros ausentes - sem salvamento';
+    else statusDiv.innerHTML = '✅ Conectado - pontuação registrada';
+    
+    // Ativar áudio
+    document.body.addEventListener('click', () => {
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }, { once: true });
+</script>
+</body>
+</html>
