@@ -11,7 +11,7 @@
             background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
             min-height: 100vh;
             display: flex;
-            justify-content: center;
+ justify-content: center;
             align-items: center;
             padding: 16px;
         }
@@ -232,7 +232,7 @@
         </div>
         <div class="seletor-nivel">
             <button class="btn-nivel" data-nivel="facil">🔢 1 Dígito (0-9)</button>
-            <button class="btn-nivel" data-nivel="medio">🔢🔢 2 Dígitos (10-99)</button>
+            <button class="btn-nivel ativo" data-nivel="medio">🔢🔢 2 Dígitos (10-99)</button>
             <button class="btn-nivel" data-nivel="dificil">🔢🔢🔢 3 Dígitos (100-999)</button>
         </div>
         <button id="btnIniciar">🚀 COMEÇAR</button>
@@ -294,8 +294,9 @@
 
     // ========== CONFIGURAÇÕES ==========
     const TOTAL_PARES = 6;
-    const HABILIDADE_BNCC = 'EF04MA06';
-    let nivelAtual = 'facil';
+    const HABILIDADE_BNCC = 'EF1a5.MAT.18';
+    let nivelAtual = 'medio';
+    let nivelSelecionado = 'medio';
 
     // ========== SONS ==========
     let audioCtx = null;
@@ -347,23 +348,14 @@
         while (pares.length < TOTAL_PARES) {
             let a, b, resultado;
             
-            if (nivel === 'facil') {
-                a = Math.floor(Math.random() * (max - min + 1) + min);
-                b = Math.floor(Math.random() * (max - min + 1) + min);
-                resultado = a + b;
-                // Garantir que resultado seja de 1 dígito para fácil
-                if (resultado > 9) continue;
-            } else if (nivel === 'medio') {
-                a = Math.floor(Math.random() * (max - min + 1) + min);
-                b = Math.floor(Math.random() * (max - min + 1) + min);
-                resultado = a + b;
-                if (resultado > 99) continue;
-            } else {
-                a = Math.floor(Math.random() * (max - min + 1) + min);
-                b = Math.floor(Math.random() * (max - min + 1) + min);
-                resultado = a + b;
-                if (resultado > 999) continue;
-            }
+            a = Math.floor(Math.random() * (max - min + 1) + min);
+            b = Math.floor(Math.random() * (max - min + 1) + min);
+            resultado = a + b;
+            
+            // Garantir que o resultado esteja dentro do limite do nível
+            if (nivel === 'facil' && resultado > 9) continue;
+            if (nivel === 'medio' && resultado > 99) continue;
+            if (nivel === 'dificil' && resultado > 999) continue;
             
             const expressao = `${a} + ${b}`;
             
@@ -615,6 +607,8 @@
             document.getElementById('msgSalvo').innerHTML = '⚠️ Parâmetros ausentes - não salvo';
             return;
         }
+        
+        // Removido o campo 'nivel' pois ele não existe na tabela
         const dados = {
             aluno_id: alunoId,
             jogo_id: jogoId,
@@ -623,14 +617,16 @@
             erros: erros,
             tempo_segundos: tempoDecorrido,
             total_questoes: TOTAL_PARES,
-            habilidade_bncc: HABILIDADE_BNCC,
-            nivel: nivelAtual
+            habilidade_bncc: HABILIDADE_BNCC
         };
+        
+        console.log('Dados a serem salvos:', dados);
+        
         const { error } = await supabaseClient.from('resultados').insert([dados]);
         const msgDiv = document.getElementById('msgSalvo');
         if (error) {
             msgDiv.innerHTML = `❌ Erro ao salvar: ${error.message}`;
-            console.error(error);
+            console.error('Erro detalhado:', error);
         } else {
             msgDiv.innerHTML = '✅ Pontuação registrada!';
         }
@@ -668,6 +664,7 @@
 
     function iniciarJogoComNivel(nivel) {
         if (intervalo) clearInterval(intervalo);
+        nivelSelecionado = nivel;
         const pares = gerarParesAdicao(nivel);
         cartas = construirCartas(pares);
         pontuacao = 0; acertos = 0; erros = 0; movimentos = 0;
